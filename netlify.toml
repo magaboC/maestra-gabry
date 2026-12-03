@@ -9,3 +9,9 @@
   for = "/statistiche.html"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
+
+[[redirects]]
+  from = "/*"
+  to = "https://maestra-gabry.boccone-mariagabriella.workers.dev/:splat"
+  status = 301
+  force = true
