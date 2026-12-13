@@ -1,0 +1,22 @@
+{
+  "name": "maestra",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-01-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/visite"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "maestra-gabry-visite",
+      "database_id": "e6f4001d-9845-47ce-8d6c-7e5809e62bac"
+    }
+  ],
+  "vars": {
+    "NETLIFY_VISITS": "1040"
+  }
+}
