@@ -1,3 +1,9 @@
+import {PDF_BASE64} from './schede-storico-pdf.mjs'
+let pdfBytes=null
+function storicoPdf(){
+ if(!pdfBytes){const bin=atob(PDF_BASE64);pdfBytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)pdfBytes[i]=bin.charCodeAt(i)}
+ return new Response(pdfBytes,{headers:{'Content-Type':'application/pdf','Content-Disposition':'inline; filename="Lo_storico_e_la_linea_del_tempo_classe_terza.pdf"','Cache-Control':'public, max-age=86400'}})
+}
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}})
 // Contatore storico autorevole: le visite pubbliche (lettura e registrazione)
 // sono inoltrate qui, cosi' homepage e monitoraggio mostrano lo stesso totale.
@@ -18,6 +24,7 @@ async function authorized(request,env){
 }
 export default {async fetch(request,env){
  const url=new URL(request.url)
+ if(url.pathname==='/Lo_storico_e_la_linea_del_tempo_classe_terza.pdf')return storicoPdf()
  if(url.pathname!='/api/visite')return env.ASSETS.fetch(request)
  try{
  const db=env.DB

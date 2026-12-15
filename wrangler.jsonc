@@ -6,7 +6,8 @@
     "directory": ".",
     "binding": "ASSETS",
     "run_worker_first": [
-      "/api/visite"
+      "/api/visite",
+      "/Lo_storico_e_la_linea_del_tempo_classe_terza.pdf"
     ]
   },
   "d1_databases": [
