@@ -10,4 +10,3 @@
 /.env*
 /.dev.vars*
 /.assetsignore
-/schede-storico-pdf.mjs
