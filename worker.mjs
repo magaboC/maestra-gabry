@@ -1,12 +1,13 @@
-let pdfBytes=null
-async function storicoPdf(url,env){
- if(!pdfBytes){
-  const r=await env.ASSETS.fetch(new URL('/schede-storico-pdf.txt',url))
+const pdfCache={}
+async function encodedPdf(url,env,dataPath,filename){
+ if(!pdfCache[dataPath]){
+  const r=await env.ASSETS.fetch(new URL(dataPath,url))
   if(!r.ok)throw Error()
-  const bin=atob((await r.text()).trim());pdfBytes=new Uint8Array(bin.length)
-  for(let i=0;i<bin.length;i++)pdfBytes[i]=bin.charCodeAt(i)
+  const bin=atob((await r.text()).trim());const bytes=new Uint8Array(bin.length)
+  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i)
+  pdfCache[dataPath]=bytes
  }
- return new Response(pdfBytes,{headers:{'Content-Type':'application/pdf','Content-Disposition':'inline; filename="Lo_storico_e_la_linea_del_tempo_classe_terza.pdf"','Cache-Control':'public, max-age=86400'}})
+ return new Response(pdfCache[dataPath],{headers:{'Content-Type':'application/pdf','Content-Disposition':'inline; filename="'+filename+'"','Cache-Control':'public, max-age=86400'}})
 }
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}})
 // Contatore storico autorevole: le visite pubbliche (lettura e registrazione)
@@ -28,7 +29,8 @@ async function authorized(request,env){
 }
 export default {async fetch(request,env){
  const url=new URL(request.url)
- if(url.pathname==='/Lo_storico_e_la_linea_del_tempo_classe_terza.pdf')return storicoPdf(url,env)
+ if(url.pathname==='/Lo_storico_e_la_linea_del_tempo_classe_terza.pdf')return encodedPdf(url,env,'/schede-storico-pdf.txt','Lo_storico_e_la_linea_del_tempo_classe_terza.pdf')
+  if(url.pathname==='/Esempi_attivita_Natale_con_IA.pdf')return encodedPdf(url,env,'/esempi-natale-pdf.txt','Esempi_attivita_Natale_con_IA.pdf')
  if(url.pathname!='/api/visite')return env.ASSETS.fetch(request)
  try{
  const db=env.DB
