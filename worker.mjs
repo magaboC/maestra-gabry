@@ -31,6 +31,7 @@ export default {async fetch(request,env){
  const url=new URL(request.url)
  if(url.pathname==='/Lo_storico_e_la_linea_del_tempo_classe_terza.pdf')return encodedPdf(url,env,'/schede-storico-pdf.txt','Lo_storico_e_la_linea_del_tempo_classe_terza.pdf')
   if(url.pathname==='/Esempi_attivita_Natale_con_IA.pdf')return encodedPdf(url,env,'/esempi-natale-pdf.txt','Esempi_attivita_Natale_con_IA.pdf')
+ if(url.pathname==='/Schede_paesaggi_Alpi_Appennini_classe_quarta.pdf')return encodedPdf(url,env,'/schede-geografia-pdf.txt','Schede_paesaggi_Alpi_Appennini_classe_quarta.pdf')
  if(url.pathname==='/Lezione_bambini_di_Gaza_educazione_civica.pdf')return encodedPdf(url,env,'/lezione-gaza-pdf.txt','Lezione_bambini_di_Gaza_educazione_civica.pdf')
  if(url.pathname!='/api/visite')return env.ASSETS.fetch(request)
  try{
