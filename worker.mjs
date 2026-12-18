@@ -9,6 +9,17 @@ async function encodedPdf(url,env,dataPath,filename){
  }
  return new Response(pdfCache[dataPath],{headers:{'Content-Type':'application/pdf','Content-Disposition':'inline; filename="'+filename+'"','Cache-Control':'public, max-age=86400'}})
 }
+async function encodedAudio(url,env,parts){
+ const key=parts.join(',')
+ if(!pdfCache[key]){
+  let txt=''
+  for(const part of parts){const r=await env.ASSETS.fetch(new URL(part,url));if(!r.ok)throw Error();txt+=(await r.text()).trim()}
+  const bin=atob(txt);const bytes=new Uint8Array(bin.length)
+  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i)
+  pdfCache[key]=bytes
+ }
+ return new Response(pdfCache[key],{headers:{'Content-Type':'audio/mpeg','Cache-Control':'public, max-age=86400'}})
+}
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}})
 // Contatore storico autorevole: le visite pubbliche (lettura e registrazione)
 // sono inoltrate qui, cosi' homepage e monitoraggio mostrano lo stesso totale.
@@ -33,6 +44,7 @@ export default {async fetch(request,env){
   if(url.pathname==='/Esempi_attivita_Natale_con_IA.pdf')return encodedPdf(url,env,'/esempi-natale-pdf.txt','Esempi_attivita_Natale_con_IA.pdf')
  if(url.pathname==='/Schede_paesaggi_Alpi_Appennini_classe_quarta.pdf')return encodedPdf(url,env,'/schede-geografia-pdf.txt','Schede_paesaggi_Alpi_Appennini_classe_quarta.pdf')
  if(url.pathname==='/Lezione_bambini_di_Gaza_educazione_civica.pdf')return encodedPdf(url,env,'/lezione-gaza-pdf.txt','Lezione_bambini_di_Gaza_educazione_civica.pdf')
+ if(url.pathname==='/podcast/natale-in-classe-con-l-ia.mp3')return encodedAudio(url,env,['/podcast-natale-audio-1.txt','/podcast-natale-audio-2.txt','/podcast-natale-audio-3.txt'])
  if(url.pathname!='/api/visite')return env.ASSETS.fetch(request)
  try{
  const db=env.DB
