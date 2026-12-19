@@ -40,6 +40,7 @@ async function authorized(request,env){
 }
 export default {async fetch(request,env){
  const url=new URL(request.url)
+ if(url.pathname==='/Schede_Detective_E_ed_E.pdf')return encodedPdf(url,env,'/schede-detective-pdf.txt','Schede_Detective_E_ed_E.pdf')
  if(url.pathname==='/Lo_storico_e_la_linea_del_tempo_classe_terza.pdf')return encodedPdf(url,env,'/schede-storico-pdf.txt','Lo_storico_e_la_linea_del_tempo_classe_terza.pdf')
   if(url.pathname==='/Esempi_attivita_Natale_con_IA.pdf')return encodedPdf(url,env,'/esempi-natale-pdf.txt','Esempi_attivita_Natale_con_IA.pdf')
  if(url.pathname==='/Schede_paesaggi_Alpi_Appennini_classe_quarta.pdf')return encodedPdf(url,env,'/schede-geografia-pdf.txt','Schede_paesaggi_Alpi_Appennini_classe_quarta.pdf')
