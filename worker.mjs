@@ -47,6 +47,7 @@ export default {async fetch(request,env){
  if(url.pathname==='/Lezione_bambini_di_Gaza_educazione_civica.pdf')return encodedPdf(url,env,'/lezione-gaza-pdf.txt','Lezione_bambini_di_Gaza_educazione_civica.pdf')
  if(url.pathname==='/podcast/natale-in-classe-con-l-ia.mp3')return encodedAudio(url,env,['/podcast-natale-audio-1.txt','/podcast-natale-audio-2.txt','/podcast-natale-audio-3.txt'])
  if(url.pathname==='/Schede_Europa_e_continenti_classe_quinta.pdf')return encodedPdf(url,env,'/schede-europa-continenti-pdf.txt','Schede_Europa_e_continenti_classe_quinta.pdf')
+ if(url.pathname==='/Come_si_studia_una_regione_classe_quinta.pdf')return encodedPdf(url,env,'/scheda-regione-pdf.txt','Come_si_studia_una_regione_classe_quinta.pdf')
  if(url.pathname!='/api/visite')return env.ASSETS.fetch(request)
  try{
  const db=env.DB
