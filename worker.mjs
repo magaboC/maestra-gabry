@@ -21,17 +21,6 @@ async function encodedAudio(url,env,parts){
  return new Response(pdfCache[key],{headers:{'Content-Type':'audio/mpeg','Cache-Control':'public, max-age=86400'}})
 }
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}})
-// Contatore storico autorevole: le visite pubbliche (lettura e registrazione)
-// sono inoltrate qui, cosi' homepage e monitoraggio mostrano lo stesso totale.
-// Il dettaglio per pagina/giorno resta sul database locale, registrato in
-// parallelo senza doppi conteggi; anche il totale privato e' quello storico.
-const UPSTREAM='https://maestragabry.netlify.app/api/visite'
-async function proxy(method,body){
- const r=await fetch(UPSTREAM,{method,headers:{'content-type':'application/json','origin':'https://maestragabry.netlify.app'},body:body?JSON.stringify(body):undefined,cache:'no-store'})
- const d=await r.json().catch(()=>null)
- if(!d)throw Error()
- return {data:d,status:r.status}
-}
 async function authorized(request,env){
  const secret=env.STATS_PASSWORD,password=request.headers.get('x-stats-password')
  if(!secret||!password)return false
@@ -51,37 +40,41 @@ export default {async fetch(request,env){
  if(url.pathname==='/Schede_Pronomi_personali_classi_quarta_quinta.pdf')return encodedPdf(url,env,'/schede-pronomi-personali-pdf.txt','Schede_Pronomi_personali_classi_quarta_quinta.pdf')
  if(url.pathname!='/api/visite')return env.ASSETS.fetch(request)
  try{
- const db=env.DB
- if(request.method==='POST'){
-  if(request.headers.get('origin')!==url.origin)return json({error:'Origine non consentita'},403)
-  const b=await request.json().catch(()=>null)
-  if(b?.action!=='pageview'||typeof b.page!=='string'||!b.page.startsWith('/')||b.page.length>150||b.page.includes('..'))return json({error:'Richiesta non valida'},400)
-  const path=b.page.split(/[?#]/)[0]
-  // Prima il contatore storico: se l'upstream fallisce rispondiamo 503 e lo
-  // script riprova, senza aver scritto nulla in locale (niente doppi conteggi).
-  const up=await proxy('POST',{action:'pageview',page:path,visit:b.visit===true})
-  if(up.status>=200&&up.status<300){
-   // Dettaglio locale in parallelo, una sola volta. Se questa scrittura
-   // fallisse non rispondiamo errore: il totale storico e' gia' registrato e
-   // un retry lo conterebbe due volte; si perde solo il dettaglio di questa
-   // visualizzazione.
-   try{await db.prepare("INSERT INTO visit_counts(day,page,visits,views) VALUES(date('now'),?,?,1) ON CONFLICT(day,page) DO UPDATE SET visits=visits+excluded.visits,views=views+1").bind(path,b.visit===true?1:0).run()}catch{}
+  const db=env.DB
+  const total=db.prepare('SELECT netlify_visits+cloudflare_visits AS visits FROM visit_total WHERE id=1')
+  if(request.method==='POST'){
+   if(request.headers.get('origin')!==url.origin)return json({error:'Origine non consentita'},403)
+   const body=await request.json().catch(()=>null)
+   if(body?.action!=='pageview'||typeof body.page!=='string'||!body.page.startsWith('/')||body.page.length>150||body.page.includes('..'))return json({error:'Richiesta non valida'},400)
+   const path=body.page.split(/[?#]/)[0]
+   const visit=body.visit===true?1:0
+   const statements=[
+    db.prepare(`INSERT INTO visit_counts(day,page,visits,views)
+     SELECT date('now'),?,?,1 FROM visit_total WHERE id=1
+     ON CONFLICT(day,page) DO UPDATE SET visits=visits+excluded.visits,views=views+1`).bind(path,visit)
+   ]
+   if(visit)statements.push(db.prepare('UPDATE visit_total SET cloudflare_visits=cloudflare_visits+1 WHERE id=1'))
+   const [pageview]=await db.batch(statements)
+   if(pageview.meta.changes!==1)throw Error('Totale visite da inizializzare')
+   return json({ok:true})
   }
-  return json(up.data,up.status)
- }
- if(request.method!=='GET')return json({error:'Metodo non consentito'},405)
- const priv=url.searchParams.get('private')==='1'
- if(!priv){const up=await proxy('GET');return json(up.data,up.status)}
- if(!await authorized(request,env))return json({error:'Password errata o non configurata'},401)
- // Totale privato = totale storico, identico a homepage e monitoraggio.
- // Se l'upstream non risponde, 503 come per il resto: nessun totale vecchio.
- const up=await proxy('GET')
- if(up.status<200||up.status>=300||!Number.isSafeInteger(up.data.visits)||up.data.visits<0)throw Error()
- const total=db.prepare('SELECT coalesce(sum(visits),0) AS visits,coalesce(sum(views),0) AS views FROM visit_counts')
- const [counts,days,pages]=await db.batch([total,
- db.prepare('SELECT day AS date,sum(visits) AS visits,sum(views) AS pageviews FROM visit_counts GROUP BY day ORDER BY day DESC'),
- db.prepare('SELECT page,sum(views) AS views FROM visit_counts GROUP BY page ORDER BY views DESC')])
- const row=counts.results[0]
- return json({visits:up.data.visits,localVisits:row.visits,pageviews:row.views,days:days.results,pages:pages.results})
+  if(request.method!=='GET')return json({error:'Metodo non consentito'},405)
+  const priv=url.searchParams.get('private')==='1'
+  if(!priv){
+   const row=await total.first()
+   if(!row)throw Error('Totale visite da inizializzare')
+   return json({visits:row.visits})
+  }
+  if(!await authorized(request,env))return json({error:'Password errata o non configurata'},401)
+  const [counter,counts,days,pages]=await db.batch([
+   total,
+   db.prepare('SELECT coalesce(sum(visits),0) AS visits,coalesce(sum(views),0) AS views FROM visit_counts'),
+   db.prepare('SELECT day AS date,sum(visits) AS visits,sum(views) AS pageviews FROM visit_counts GROUP BY day ORDER BY day DESC'),
+   db.prepare('SELECT page,sum(views) AS views FROM visit_counts GROUP BY page ORDER BY views DESC')
+  ])
+  const totalRow=counter.results[0]
+  if(!totalRow)throw Error('Totale visite da inizializzare')
+  const row=counts.results[0]
+  return json({visits:totalRow.visits,localVisits:row.visits,pageviews:row.views,days:days.results,pages:pages.results})
  }catch{return json({error:'Statistiche temporaneamente non disponibili'},503)}
 }}

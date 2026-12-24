@@ -17,8 +17,5 @@
       "database_name": "maestra-gabry-visite",
       "database_id": "e6f4001d-9845-47ce-8d6c-7e5809e62bac"
     }
-  ],
-  "vars": {
-    "NETLIFY_VISITS": "1041"
-  }
+  ]
 }
