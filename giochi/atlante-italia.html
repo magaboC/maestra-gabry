@@ -327,9 +327,25 @@ select{max-width:100%;min-height:44px;padding:7px 34px 7px 12px;border:1px solid
 .easy .map-label{font-size:13px}
 .easy .tab,.easy .option{min-height:48px}
 .easy .region-heading h2{letter-spacing:-.04em}
-#mobile-back,.print-output{display:none}
+#mobile-open,.print-output{display:none}
+.sheet-open .intro{display:none}
+#sheet{margin:20px auto 0;max-width:925px}
+.sheet-back{margin-bottom:12px}
+.sheet-card{padding:clamp(16px,3vw,30px)}
+.sheet-cover{display:grid;grid-template-columns:1fr minmax(0,40%);gap:16px;align-items:center;margin-bottom:16px}
+.sheet-cover h2{font-size:clamp(2rem,4.5vw,3.55rem);letter-spacing:-.05em;overflow-wrap:anywhere;margin:5px 0}
+.sheet-cover .region-photo{height:clamp(120px,16vw,190px);border-radius:12px;overflow:hidden}
+.sheet-topics{display:grid;gap:12px}
+.sheet-topics .topic{min-height:0}
+.sheet-topics .topic:last-child{margin-bottom:0}
+@media(max-width:700px){
+  #sheet{margin-top:12px}
+  .sheet-cover{grid-template-columns:1fr;gap:12px}
+  .sheet-cover .region-photo{height:clamp(115px,30vw,185px)}
+  #mobile-open{display:flex;width:100%}
+}
 @media(max-width:900px){.wrap{width:min(100% - 36px,1320px)}.top button{padding-inline:8px}.top .wrap{gap:7px}.atlas{grid-template-columns:1.03fr .97fr;gap:13px}.map-bottom,.map-top,.region-content{padding-left:14px;padding-right:14px}}
-@media(max-width:700px){.wrap{width:calc(100% - 26px)}.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 7px;padding-top:8px}.nav{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:5px;gap:5px}.nav button{min-width:0;padding:7px 4px}.controls{justify-self:end;gap:5px}.brand{gap:6px;font-size:.92rem}.brand .emblem{width:31px;height:31px}.brand .icon{width:20px;height:20px}.top .icon-only{width:42px}.controls .control:not(.icon-only){font-size:.87rem}.intro{display:block;padding:18px 0 13px}.intro h1{margin-top:2px}.intro .progress{padding:7px 10px;margin-top:10px;width:fit-content;min-width:165px}.intro progress{margin-top:3px}.atlas{grid-template-columns:1fr;gap:15px}.map-svg{min-height:0;max-height:none}.map-label,.easy .map-label{font-size:13.7px}.region-photo{height:clamp(170px,42vw,300px)}.region-panel{scroll-margin:10px}.tab{min-height:44px}.legend{gap:5px 12px}#mobile-back{display:flex}.footer{padding-top:16px}}
+@media(max-width:700px){.wrap{width:calc(100% - 26px)}.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 7px;padding-top:8px}.nav{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:5px;gap:5px}.nav button{min-width:0;padding:7px 4px}.controls{justify-self:end;gap:5px}.brand{gap:6px;font-size:.92rem}.brand .emblem{width:31px;height:31px}.brand .icon{width:20px;height:20px}.top .icon-only{width:42px}.controls .control:not(.icon-only){font-size:.87rem}.intro{display:block;padding:18px 0 13px}.intro h1{margin-top:2px}.intro .progress{padding:7px 10px;margin-top:10px;width:fit-content;min-width:165px}.intro progress{margin-top:3px}.atlas{grid-template-columns:1fr;gap:15px}.map-svg{min-height:0;max-height:none}.map-label,.easy .map-label{font-size:13.7px}.region-photo{height:clamp(170px,42vw,300px)}.region-panel{scroll-margin:10px}.tab{min-height:44px}.legend{gap:5px 12px}.footer{padding-top:16px}}
 @media(max-width:360px){.wrap{width:calc(100% - 18px)}.brand .emblem{display:none}.top .icon-only{width:36px}.select-row label{width:100%}.region-actions .button{width:100%}}
 @media(prefers-reduced-motion:no-preference){.map-region path,.button,.tab{transition:background .15s,fill .15s,border-color .15s}}
 @page{size:A4;margin:16mm}
@@ -380,7 +396,7 @@ body{background:white;color:#111;font:11pt/1.4 Arial,sans-serif}
   <section id="explore" class="atlas" aria-label="Esplora le regioni">
     <div class="map-panel panel">
       <div class="map-top"><div class="map-title"><span data-icon="map"></span><h2 tabindex="-1">Cartina delle regioni</h2></div></div>
-      <div class="select-row map-select"><label for="region-select">Scegli una regione</label><select id="region-select"></select></div>
+      <div class="select-row map-select"><label for="region-select">Scegli una regione</label><select id="region-select"></select><button type="button" class="button primary" id="mobile-open">Apri scheda</button></div>
       <div id="atlas-map" class="map-scene"></div>
       <div class="map-bottom"><ul class="legend" aria-label="Aree geografiche"></ul></div>
     </div>
@@ -392,11 +408,28 @@ body{background:white;color:#111;font:11pt/1.4 Arial,sans-serif}
         <div id="tabs" class="tab-list" role="group" aria-label="Argomenti della scheda"></div>
         <section id="topic" class="topic" aria-live="polite"></section>
         <div class="region-actions">
-          <button type="button" class="button primary" id="region-quiz"><span data-icon="quiz"></span>Quiz della regione</button>
-          <button type="button" class="button" id="region-print"><span data-icon="print"></span>Stampa scheda</button>
-          <button type="button" class="button" id="mobile-back">Torna alla cartina</button>
+          <button type="button" class="button primary" id="region-open">Apri scheda completa</button>
+          <button type="button" class="button" id="region-quiz"><span data-icon="quiz"></span>Quiz della regione</button>
         </div>
       </div>
+    </article>
+  </section>
+  <section id="sheet" aria-labelledby="sheet-title" hidden>
+    <button type="button" id="sheet-back" class="button sheet-back">Torna alla cartina</button>
+    <article class="panel sheet-card">
+      <header class="sheet-cover">
+        <div>
+          <p class="kicker">Scheda della regione</p>
+          <h2 id="sheet-title" tabindex="-1"></h2>
+          <p id="sheet-capital" class="capital"></p>
+          <div class="region-actions">
+            <button type="button" class="button primary" id="sheet-print"><span data-icon="print"></span>Stampa scheda</button>
+            <button type="button" class="button" id="sheet-quiz"><span data-icon="quiz"></span>Quiz della regione</button>
+          </div>
+        </div>
+        <figure class="region-photo"><img id="sheet-scene" alt="" width="720" height="320"><figcaption id="sheet-caption"></figcaption></figure>
+      </header>
+      <div id="sheet-topics" class="sheet-topics"></div>
     </article>
   </section>
   <section id="quiz" aria-label="Quiz" hidden>
@@ -417,6 +450,7 @@ body{background:white;color:#111;font:11pt/1.4 Arial,sans-serif}
       <p>Le schede sono in formato A4. Dalla finestra di stampa del browser puoi anche salvarle come PDF. Attiva «Lettura facile» per stampare frasi più brevi.</p>
       <label for="print-select">Regione</label><select id="print-select"></select>
       <div class="region-actions">
+        <button type="button" class="button" id="print-preview">Apri scheda</button>
         <button type="button" class="button primary" id="print-one"><span data-icon="print"></span>Stampa questa scheda</button>
         <button type="button" class="button" id="print-all">Stampa tutte le 20 schede</button>
       </div>
@@ -425,9 +459,9 @@ body{background:white;color:#111;font:11pt/1.4 Arial,sans-serif}
 </main>
 <footer class="wrap footer">
   <details><summary>Fonti e crediti</summary>
-    <p>Struttura didattica adattata dalla scheda <a href="https://github.com/magaboC/maestra-gabry/commit/7903401c53a189f6383507ea43c63a9b692f23fd">«Come si studia una regione?»</a> di Maestra Gabry, aggiunta il 22 dicembre 2026.</p>
+    <p>Struttura didattica adattata dalla scheda <a href="https://maestra.gabrylab.workers.dev/Come_si_studia_una_regione_classe_quinta.pdf">«Come si studia una regione?» (PDF)</a> di Maestra Gabry, aggiunta il 22 dicembre 2026.</p>
     <p>Confini ISTAT da <a href="https://github.com/openpolis/geojson-italy">geojson-italy</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Geometrie semplificate e adattate alla cartina. Popolazione, superficie e densità provvisorie al 1° gennaio 2025, fonte ISTAT, <a href="https://www.regione.fvg.it/rafvg/export/sites/default/RAFVG/GEN/statistica/FOGLIA125/allegati/Regione_in_cifre_2025.pdf#page=26">tabella 1.1 di Regione in cifre 2025</a>.</p>
-    <p>Per collocare l’Italia in Europa, vedi anche <a href="https://github.com/magaboC/maestra-gabry/commit/d930a245afebade5674b00fdf45a79f8520ec537">«Europa e continenti»</a>, pubblicata nel catalogo il 22 dicembre 2026.</p>
+    <p>Per collocare l’Italia in Europa, vedi anche <a href="https://maestra.gabrylab.workers.dev/Schede_Europa_e_continenti_classe_quinta.pdf">«Europa e continenti» (PDF)</a>, pubblicata nel catalogo il 22 dicembre 2026.</p>
     <p>Illustrazioni di fantasia in stile cartoon 3D. Alcune scene riuniscono luoghi diversi della stessa regione.</p>
   </details>
 </footer>
@@ -1152,11 +1186,13 @@ function showTopic(index) {
   for (const button of $("tabs").children) {
     button.setAttribute("aria-pressed", Number(button.dataset.topic) === index);
   }
-  $("topic").innerHTML = `<h3>${topics[index][1]}</h3>${topicContent(current,index,false)}`;
+  $("topic").innerHTML = `<h3>${topics[index][1]}</h3>${topicContent(current,index)}`;
 }
 
-function chooseRegion(id, shiftFocus = false) {
-  current = byId.get(id);
+function chooseRegion(id) {
+  const region = byId.get(id);
+  if (!region) return;
+  current = region;
   visited.add(id);
   $("visited").value = visited.size;
   $("visited-text").textContent = `${visited.size} / 20 regioni esplorate`;
@@ -1176,20 +1212,41 @@ function chooseRegion(id, shiftFocus = false) {
   }
   showTopic(0);
   saveProgress();
-  if (shiftFocus && medium.matches) {
-    $("region-title").focus({preventScroll:true});
-    $("region-card").scrollIntoView({block:"start"});
-  }
+}
+
+let sheetOrigin = "explore";
+
+function renderSheet() {
+  $("sheet-title").textContent = current.name;
+  $("sheet-capital").textContent = `${current.zone} · Capoluogo ${current.capital}`;
+  $("sheet-scene").src = $("scene").src;
+  $("sheet-caption").textContent = current.picture;
+  $("sheet-topics").innerHTML = topics.map((topic,index) =>
+    `<section class="topic"><h3>${topic[1]}</h3>${topicContent(current,index)}</section>`).join("");
+}
+
+function openSheet(origin = "explore") {
+  sheetOrigin = origin;
+  $("sheet-back").textContent = origin === "print" ? "Torna alla stampa" : "Torna alla cartina";
+  renderSheet();
+  showScreen("sheet");
+}
+
+function selectRegion(id) {
+  chooseRegion(id);
+  if (medium.matches) openSheet();
 }
 
 const subtitles = {
   explore:"Tocca una regione sulla cartina per esplorarla.",
+  sheet:"",
   quiz:"Ripassa capoluoghi, paesaggi e posizione delle regioni.",
   print:"Porta sul quaderno il riepilogo di ogni regione."
 };
 
 function showScreen(name, focus = true) {
   for (const key of Object.keys(subtitles)) $(key).hidden = key !== name;
+  document.body.classList.toggle("sheet-open", name === "sheet");
   for (const button of document.querySelectorAll("[data-screen]")) {
     if (button.dataset.screen === name) button.setAttribute("aria-current","page");
     else button.removeAttribute("aria-current");
@@ -1203,7 +1260,7 @@ function showScreen(name, focus = true) {
   if (focus) {
     const heading = $(name).querySelector('h2[tabindex="-1"]:not([hidden] *)');
     if (heading) heading.focus({preventScroll:true});
-    window.scrollTo({top:0, behavior:"auto"});
+    window.scrollTo(0,0);
   }
 }
 
@@ -1324,6 +1381,7 @@ function setEasy() {
   document.body.classList.toggle("easy",easy);
   $("easy").setAttribute("aria-pressed",easy);
   showTopic(currentTopic);
+  if (!$("sheet").hidden) renderSheet();
   saveProgress();
 }
 
@@ -1345,25 +1403,29 @@ chooseRegion(current.id);
 setEasy();
 
 for (const button of document.querySelectorAll("[data-screen]")) button.addEventListener("click",() => showScreen(button.dataset.screen));
-$("region-select").addEventListener("change",event => chooseRegion(Number(event.target.value),true));
+$("region-select").addEventListener("change",event => selectRegion(Number(event.target.value)));
 $("atlas-map").addEventListener("click",event => {
   const node = event.target.closest("[data-region]");
-  if (node) chooseRegion(Number(node.dataset.region),true);
+  if (node) selectRegion(Number(node.dataset.region));
 });
 $("atlas-map").addEventListener("keydown",event => {
   const node = event.target.closest("[data-region]");
   if (node && (event.key === "Enter" || event.key === " ")) {
     event.preventDefault();
-    chooseRegion(Number(node.dataset.region),true);
+    selectRegion(Number(node.dataset.region));
   }
 });
 $("tabs").addEventListener("click",event => {
   const button = event.target.closest("[data-topic]");
   if (button) showTopic(Number(button.dataset.topic));
 });
-$("mobile-back").addEventListener("click",() => {
-  $("region-select").focus({preventScroll:true});
-  $("atlas-map").parentElement.scrollIntoView({block:"start"});
+$("mobile-open").addEventListener("click",() => openSheet());
+$("region-open").addEventListener("click",() => openSheet());
+$("sheet-back").addEventListener("click",() => showScreen(sheetOrigin));
+$("sheet-quiz").addEventListener("click",() => startQuiz("region"));
+$("print-preview").addEventListener("click",() => {
+  chooseRegion(Number($("print-select").value));
+  openSheet("print");
 });
 $("easy").addEventListener("click",() => {
   easy = !easy;
@@ -1402,7 +1464,7 @@ $("quiz-result").addEventListener("click",event => {
 });
 $("print-one").addEventListener("click",() => printPages([byId.get(Number($("print-select").value))]));
 $("print-all").addEventListener("click",() => printPages(sorted));
-$("region-print").addEventListener("click",() => printPages([current]));
+$("sheet-print").addEventListener("click",() => printPages([current]));
 window.addEventListener("beforeprint",() => {
   if (!$("print-output").hasChildNodes()) buildPrint([current]);
 });
