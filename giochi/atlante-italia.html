@@ -301,7 +301,7 @@ select{max-width:100%;min-height:44px;padding:7px 34px 7px 12px;border:1px solid
 .stats dt{font-size:.82rem;font-weight:700}
 .stats dd{font-weight:800}
 .region-actions{margin-top:15px;flex-wrap:wrap}
-.button{justify-content:center;gap:7px;min-height:44px;border:1px solid #b7c8bb;background:white;border-radius:10px;padding:8px 13px;font-weight:800;text-align:center}
+.button{text-decoration:none;justify-content:center;gap:7px;min-height:44px;border:1px solid #b7c8bb;background:white;border-radius:10px;padding:8px 13px;font-weight:800;text-align:center}
 .button .icon{width:19px;height:19px}
 .primary{color:white;background:var(--teal);border-color:var(--teal)}
 .primary:hover{background:#0d4036}
@@ -423,7 +423,7 @@ body{background:white;color:#111;font:11pt/1.4 Arial,sans-serif}
           <h2 id="sheet-title" tabindex="-1"></h2>
           <p id="sheet-capital" class="capital"></p>
           <div class="region-actions">
-            <button type="button" class="button primary" id="sheet-print"><span data-icon="print"></span>Stampa scheda</button>
+            <a class="button primary" id="sheet-print"><span data-icon="print"></span>Apri PDF da stampare</a>
             <button type="button" class="button" id="sheet-quiz"><span data-icon="quiz"></span>Quiz della regione</button>
           </div>
         </div>
@@ -447,12 +447,12 @@ body{background:white;color:#111;font:11pt/1.4 Arial,sans-serif}
   <section id="print" aria-label="Stampa" hidden>
     <div class="panel actions-card">
       <h2 tabindex="-1">Riepiloghi da stampare</h2>
-      <p>Le schede sono in formato A4. Dalla finestra di stampa del browser puoi anche salvarle come PDF. Attiva «Lettura facile» per stampare frasi più brevi.</p>
+      <p>Apri i PDF A4 e stampa dal menu del tuo dispositivo. Su iPhone e iPad, scegli Condividi → Stampa. Attiva «Lettura facile» per aprire i PDF facilitati.</p>
       <label for="print-select">Regione</label><select id="print-select"></select>
       <div class="region-actions">
         <button type="button" class="button" id="print-preview">Apri scheda</button>
-        <button type="button" class="button primary" id="print-one"><span data-icon="print"></span>Stampa questa scheda</button>
-        <button type="button" class="button" id="print-all">Stampa tutte le 20 schede</button>
+        <a class="button primary" id="print-one"><span data-icon="print"></span>PDF della regione</a>
+        <a class="button" id="print-all">PDF di tutte le 20 regioni</a>
       </div>
     </div>
   </section>
@@ -1198,6 +1198,7 @@ function chooseRegion(id) {
   $("visited-text").textContent = `${visited.size} / 20 regioni esplorate`;
   $("region-select").value = id;
   $("print-select").value = id;
+  updatePdfLinks();
   $("region-title").textContent = current.name;
   $("zone-pill").textContent = current.zone;
   $("capital").textContent = current.capital;
@@ -1372,15 +1373,29 @@ function buildPrint(items) {
     </article>`).join("");
 }
 
-function printPages(items) {
-  buildPrint(items);
-  window.print();
+function pdfUrl(name) {
+  const suffix = easy ? "-facilitata" : "";
+  return `./atlante-schede/${name}${suffix}.pdf`;
+}
+
+function regionPdf(region) {
+  const slug = region.name.toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-");
+  return pdfUrl(slug);
+}
+
+function updatePdfLinks() {
+  const printRegion = byId.get(Number($("print-select").value)) || current;
+  $("sheet-print").href = regionPdf(current);
+  $("print-one").href = regionPdf(printRegion);
+  $("print-all").href = pdfUrl("tutte-le-regioni");
 }
 
 function setEasy() {
   document.body.classList.toggle("easy",easy);
   $("easy").setAttribute("aria-pressed",easy);
   showTopic(currentTopic);
+  updatePdfLinks();
   if (!$("sheet").hidden) renderSheet();
   saveProgress();
 }
@@ -1462,9 +1477,7 @@ $("quiz-result").addEventListener("click",event => {
   if (event.target.id === "quiz-retry") startQuiz(quiz.type, byId.get(quiz.regionId));
   if (event.target.id === "quiz-menu-result") quizMenu();
 });
-$("print-one").addEventListener("click",() => printPages([byId.get(Number($("print-select").value))]));
-$("print-all").addEventListener("click",() => printPages(sorted));
-$("sheet-print").addEventListener("click",() => printPages([current]));
+$("print-select").addEventListener("change",updatePdfLinks);
 window.addEventListener("beforeprint",() => {
   if (!$("print-output").hasChildNodes()) buildPrint([current]);
 });
