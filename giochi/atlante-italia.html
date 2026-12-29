@@ -429,6 +429,13 @@ body{background:white;color:#111;font:11pt/1.4 Arial,sans-serif}
         </div>
         <figure class="region-photo"><img id="sheet-scene" alt="" width="720" height="320"><figcaption id="sheet-caption"></figcaption></figure>
       </header>
+      <section id="sheet-coloring" class="topic" hidden>
+        <h3>Schede da colorare</h3>
+        <div class="region-actions">
+          <a class="button" href="./atlante-schede/veneto-da-colorare.pdf">Il Veneto (PDF)</a>
+          <a class="button" href="./atlante-schede/venezia-da-colorare.pdf">La città di Venezia (PDF)</a>
+        </div>
+      </section>
       <div id="sheet-topics" class="sheet-topics"></div>
     </article>
   </section>
@@ -454,6 +461,13 @@ body{background:white;color:#111;font:11pt/1.4 Arial,sans-serif}
         <a class="button primary" id="print-one"><span data-icon="print"></span>PDF della regione</a>
         <a class="button" id="print-all">PDF di tutte le 20 regioni</a>
       </div>
+      <section id="print-coloring" class="topic" hidden>
+        <h3>Schede da colorare</h3>
+        <div class="region-actions">
+          <a class="button" href="./atlante-schede/veneto-da-colorare.pdf">Il Veneto (PDF)</a>
+          <a class="button" href="./atlante-schede/venezia-da-colorare.pdf">La città di Venezia (PDF)</a>
+        </div>
+      </section>
     </div>
   </section>
 </main>
@@ -1389,6 +1403,8 @@ function updatePdfLinks() {
   $("sheet-print").href = regionPdf(current);
   $("print-one").href = regionPdf(printRegion);
   $("print-all").href = pdfUrl("tutte-le-regioni");
+  $("sheet-coloring").hidden = current.id !== 5;
+  $("print-coloring").hidden = printRegion.id !== 5;
 }
 
 function setEasy() {
@@ -1493,6 +1509,11 @@ if (document.fullscreenEnabled) {
     $("fullscreen").title = label;
     $("fullscreen").setAttribute("aria-label",label);
   });
+}
+
+if (window.location.hash === "#veneto") {
+  chooseRegion(5);
+  openSheet();
 }
 
 </script>
