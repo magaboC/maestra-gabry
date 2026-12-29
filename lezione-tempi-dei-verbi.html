@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>I tempi dei verbi con Maestra Gabry</title>
-<meta name="description" content="Una breve lezione sul presente, l’imperfetto e il passato prossimo per la terza primaria.">
+<meta name="description" content="Scheda illustrata sul presente, l’imperfetto e il passato prossimo per la terza primaria.">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#fffaf0;color:#203942;font:1.1rem/1.6 system-ui,sans-serif}
 main{max-width:980px;margin:auto;padding:1.25rem}.intro{display:grid;grid-template-columns: minmax(100px,210px) 1fr;gap:1.4rem;align-items:center}
@@ -19,67 +19,10 @@ summary{cursor:pointer;font-weight:700}object{display:block;width:100%;height:65
 <body><main>
 <header class="intro">
 <img src="/avatar_maestra_gabry.png" alt="Avatar di Maestra Gabry">
-<div><strong>Maestra Gabry · Italiano · 3ª primaria</strong><h1>I tempi dei verbi</h1><p>Quando accade? Scopriamolo con Leo e il suo gelato.</p></div>
+<div><strong>Maestra Gabry · Italiano · 3ª primaria</strong><h1>I tempi dei verbi</h1><p>Scheda illustrata da leggere e stampare.</p></div>
 </header>
-<div class="actions">
-<button type="button" id="listen">▶ Ascolta la spiegazione</button>
-<button type="button" id="stop" disabled>Ferma</button>
-<a class="action" href="/i-tempi-dei-verbi">Apri la scheda PDF</a>
-</div>
-<p id="status" role="status"></p>
-<div id="spiegazione">
-<section><h2>1. Il presente</h2><p>Ciao, sono Maestra Gabry! Guarda Leo: dice «Mangio un gelato». L’azione accade adesso. «Mangio» è al presente.</p></section>
-<section><h2>2. L’imperfetto</h2><p>Adesso Leo ricorda: «Da piccolo mangiavo sempre gelati». Era un’abitudine del passato. «Mangiavo» è all’imperfetto. Usiamo l’imperfetto anche per raccontare un’azione che era in corso.</p></section>
-<section><h2>3. Il passato prossimo</h2><p>Leo ha finito il gelato e dice «Ho mangiato tutto il gelato». L’azione è conclusa. «Ho mangiato» è al passato prossimo. Questo tempo si forma con un aiutante, avere o essere, e un participio passato.</p></section>
-<section><h2>Prova tu</h2><p>Ascolta: «Da piccolo giocavo sempre nel parco». Qual è il tempo di «giocavo»? Prova a rispondere.</p><details><summary>Scopri la risposta</summary><p>Imperfetto. «Giocavo» racconta un’abitudine del passato.</p></details></section>
-</div>
+<div class="actions"><a class="action" href="/i-tempi-dei-verbi">Apri la scheda PDF</a></div>
 <details><summary>Guarda la scheda originale</summary>
 <object data="/I_tempi_dei_verbi.pdf" type="application/pdf" aria-label="Scheda sui tempi dei verbi"><a href="/i-tempi-dei-verbi">Apri la scheda PDF</a></object></details>
 </main>
-<script>
-const listen = document.querySelector('#listen');
-const stop = document.querySelector('#stop');
-const status = document.querySelector('#status');
-const sections = Array.from(document.querySelectorAll('#spiegazione > section'));
-const speech = window.speechSynthesis;
-let run = 0;
-function reset(message) {
-  run++;
-  sections.forEach(section => section.classList.remove('active'));
-  listen.disabled = !speech;
-  stop.disabled = true;
-  status.textContent = message;
-}
-function speak(index, currentRun) {
-  if (currentRun !== run) return;
-  sections.forEach((section, position) => section.classList.toggle('active', position === index));
-  const section = sections[index];
-  if (!section) {
-    reset('Spiegazione completata.');
-    return;
-  }
-  const line = new SpeechSynthesisUtterance(section.querySelector('p').textContent);
-  line.lang = 'it-IT';
-  line.rate = 0.9;
-  const italian = speech.getVoices().find(voice => /^it(-|_)/i.test(voice.lang));
-  if (italian) line.voice = italian;
-  status.textContent = section.querySelector('h2').textContent;
-  line.onend = () => speak(index + 1, currentRun);
-  line.onerror = () => {
-    if (run === currentRun) reset('La lettura vocale non è disponibile. Puoi leggere la spiegazione qui sotto.');
-  };
-  speech.speak(line);
-}
-listen.addEventListener('click', () => {
-  listen.disabled = true;
-  stop.disabled = false;
-  speak(0, ++run);
-});
-stop.addEventListener('click', () => {
-  reset('Lettura interrotta.');
-  speech.cancel();
-});
-if (!speech) reset('La lettura vocale non è disponibile. Puoi leggere la spiegazione qui sotto.');
-window.addEventListener('pagehide', () => { if (speech && !stop.disabled) speech.cancel(); });
-</script>
 </body></html>
