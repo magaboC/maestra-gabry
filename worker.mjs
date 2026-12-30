@@ -1,5 +1,15 @@
+const encodedPdfs = new Map([
+ ['/Schede_Detective_E_ed_E.pdf','/schede-detective-pdf.txt'],
+ ['/Lo_storico_e_la_linea_del_tempo_classe_terza.pdf','/schede-storico-pdf.txt'],
+ ['/Esempi_attivita_Natale_con_IA.pdf','/esempi-natale-pdf.txt'],
+ ['/Schede_paesaggi_Alpi_Appennini_classe_quarta.pdf','/schede-geografia-pdf.txt'],
+ ['/Lezione_bambini_di_Gaza_educazione_civica.pdf','/lezione-gaza-pdf.txt'],
+ ['/Schede_Europa_e_continenti_classe_quinta.pdf','/schede-europa-continenti-pdf.txt'],
+ ['/Come_si_studia_una_regione_classe_quinta.pdf','/scheda-regione-pdf.txt'],
+ ['/Schede_Pronomi_personali_classi_quarta_quinta.pdf','/schede-pronomi-personali-pdf.txt'],
+])
 const pdfCache={}
-async function encodedPdf(url,env,dataPath,filename){
+async function encodedPdf(url,env,dataPath,filename,attachment=false){
  if(!pdfCache[dataPath]){
   const r=await env.ASSETS.fetch(new URL(dataPath,url))
   if(!r.ok)throw Error()
@@ -7,7 +17,37 @@ async function encodedPdf(url,env,dataPath,filename){
   for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i)
   pdfCache[dataPath]=bytes
  }
- return new Response(pdfCache[dataPath],{headers:{'Content-Type':'application/pdf','Content-Disposition':'inline; filename="'+filename+'"','Cache-Control':'public, max-age=86400'}})
+ return new Response(pdfCache[dataPath],{headers:{'Content-Type':'application/pdf','Content-Disposition':(attachment?'attachment':'inline')+'; filename="'+filename+'"','Cache-Control':'public, max-age=86400'}})
+}
+const downloadPrefix = '/scarica-pdf/'
+const downloadablePdf = /^\/(?:schede\/|giochi\/atlante-schede\/)?[\w-]+\.pdf$/
+
+async function servePdf(request, env, url){
+ const attachment = url.pathname.startsWith(downloadPrefix)
+ const path = attachment ? url.pathname.slice(downloadPrefix.length - 1) : url.pathname
+ if(!downloadablePdf.test(path))return new Response('PDF non trovato',{status:404})
+ const filename = path.split('/').pop()
+ if(request.method!=='GET' && request.method!=='HEAD'){
+  return new Response('Metodo non consentito',{status:405,headers:{Allow:'GET, HEAD'}})
+ }
+ try{
+  const source = encodedPdfs.get(path)
+  if(source){
+   const response = await encodedPdf(url,env,source,filename,attachment)
+   return request.method==='HEAD' ? new Response(null,{headers:response.headers}) : response
+  }
+  const assetUrl = new URL(path,url)
+  const response = await env.ASSETS.fetch(new Request(assetUrl,request))
+  if(!response.ok)return response
+  if(!response.headers.get('Content-Type')?.startsWith('application/pdf')){
+   return new Response('PDF non trovato',{status:404})
+  }
+  const headers = new Headers(response.headers)
+  headers.set('Content-Disposition','attachment; filename="'+filename+'"')
+  return new Response(response.body,{status:response.status,headers})
+ }catch{
+  return new Response('PDF temporaneamente non disponibile',{status:503})
+ }
 }
 async function encodedAudio(url,env,parts){
  const key=parts.join(',')
@@ -29,15 +69,8 @@ async function authorized(request,env){
 }
 export default {async fetch(request,env){
  const url=new URL(request.url)
- if(url.pathname==='/Schede_Detective_E_ed_E.pdf')return encodedPdf(url,env,'/schede-detective-pdf.txt','Schede_Detective_E_ed_E.pdf')
- if(url.pathname==='/Lo_storico_e_la_linea_del_tempo_classe_terza.pdf')return encodedPdf(url,env,'/schede-storico-pdf.txt','Lo_storico_e_la_linea_del_tempo_classe_terza.pdf')
-  if(url.pathname==='/Esempi_attivita_Natale_con_IA.pdf')return encodedPdf(url,env,'/esempi-natale-pdf.txt','Esempi_attivita_Natale_con_IA.pdf')
- if(url.pathname==='/Schede_paesaggi_Alpi_Appennini_classe_quarta.pdf')return encodedPdf(url,env,'/schede-geografia-pdf.txt','Schede_paesaggi_Alpi_Appennini_classe_quarta.pdf')
- if(url.pathname==='/Lezione_bambini_di_Gaza_educazione_civica.pdf')return encodedPdf(url,env,'/lezione-gaza-pdf.txt','Lezione_bambini_di_Gaza_educazione_civica.pdf')
+ if(url.pathname.startsWith(downloadPrefix)||encodedPdfs.has(url.pathname))return servePdf(request,env,url)
  if(url.pathname==='/podcast/natale-in-classe-con-l-ia.mp3')return encodedAudio(url,env,['/podcast-natale-audio-1.txt','/podcast-natale-audio-2.txt','/podcast-natale-audio-3.txt'])
- if(url.pathname==='/Schede_Europa_e_continenti_classe_quinta.pdf')return encodedPdf(url,env,'/schede-europa-continenti-pdf.txt','Schede_Europa_e_continenti_classe_quinta.pdf')
- if(url.pathname==='/Come_si_studia_una_regione_classe_quinta.pdf')return encodedPdf(url,env,'/scheda-regione-pdf.txt','Come_si_studia_una_regione_classe_quinta.pdf')
- if(url.pathname==='/Schede_Pronomi_personali_classi_quarta_quinta.pdf')return encodedPdf(url,env,'/schede-pronomi-personali-pdf.txt','Schede_Pronomi_personali_classi_quarta_quinta.pdf')
  if(url.pathname!='/api/visite')return env.ASSETS.fetch(request)
  try{
   const db=env.DB

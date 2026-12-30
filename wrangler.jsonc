@@ -7,8 +7,15 @@
     "binding": "ASSETS",
     "run_worker_first": [
       "/api/visite",
+      "/scarica-pdf/*",
+      "/Schede_Detective_E_ed_E.pdf",
       "/Lo_storico_e_la_linea_del_tempo_classe_terza.pdf",
-      "/Esempi_attivita_Natale_con_IA.pdf"
+      "/Esempi_attivita_Natale_con_IA.pdf",
+      "/Schede_paesaggi_Alpi_Appennini_classe_quarta.pdf",
+      "/Lezione_bambini_di_Gaza_educazione_civica.pdf",
+      "/Schede_Europa_e_continenti_classe_quinta.pdf",
+      "/Come_si_studia_una_regione_classe_quinta.pdf",
+      "/Schede_Pronomi_personali_classi_quarta_quinta.pdf"
     ]
   },
   "d1_databases": [

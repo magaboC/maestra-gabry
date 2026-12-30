@@ -423,7 +423,7 @@ body{background:white;color:#111;font:11pt/1.4 Arial,sans-serif}
           <h2 id="sheet-title" tabindex="-1"></h2>
           <p id="sheet-capital" class="capital"></p>
           <div class="region-actions">
-            <a class="button primary" id="sheet-print"><span data-icon="print"></span>Apri PDF da stampare</a>
+            <a class="button primary" id="sheet-print" download><span data-icon="print"></span>Scarica PDF</a>
             <button type="button" class="button" id="sheet-quiz"><span data-icon="quiz"></span>Quiz della regione</button>
           </div>
         </div>
@@ -432,8 +432,8 @@ body{background:white;color:#111;font:11pt/1.4 Arial,sans-serif}
       <section id="sheet-coloring" class="topic" hidden>
         <h3>Schede da colorare</h3>
         <div class="region-actions">
-          <a class="button" href="./atlante-schede/veneto-da-colorare.pdf">Il Veneto (PDF)</a>
-          <a class="button" href="./atlante-schede/venezia-da-colorare.pdf">La città di Venezia (PDF)</a>
+          <a class="button" href="/scarica-pdf/giochi/atlante-schede/veneto-da-colorare.pdf" download>Il Veneto (PDF)</a>
+          <a class="button" href="/scarica-pdf/giochi/atlante-schede/venezia-da-colorare.pdf" download>La città di Venezia (PDF)</a>
         </div>
       </section>
       <div id="sheet-topics" class="sheet-topics"></div>
@@ -454,18 +454,18 @@ body{background:white;color:#111;font:11pt/1.4 Arial,sans-serif}
   <section id="print" aria-label="Stampa" hidden>
     <div class="panel actions-card">
       <h2 tabindex="-1">Riepiloghi da stampare</h2>
-      <p>Apri i PDF A4 e stampa dal menu del tuo dispositivo. Su iPhone e iPad, scegli Condividi → Stampa. Attiva «Lettura facile» per aprire i PDF facilitati.</p>
+      <p>Scarica i PDF A4 e aprili per stamparli. Attiva «Lettura facile» per scaricare le schede facilitate.</p>
       <label for="print-select">Regione</label><select id="print-select"></select>
       <div class="region-actions">
         <button type="button" class="button" id="print-preview">Apri scheda</button>
-        <a class="button primary" id="print-one"><span data-icon="print"></span>PDF della regione</a>
-        <a class="button" id="print-all">PDF di tutte le 20 regioni</a>
+        <a class="button primary" id="print-one" download><span data-icon="print"></span>Scarica PDF della regione</a>
+        <a class="button" id="print-all" download>Scarica PDF di tutte le 20 regioni</a>
       </div>
       <section id="print-coloring" class="topic" hidden>
         <h3>Schede da colorare</h3>
         <div class="region-actions">
-          <a class="button" href="./atlante-schede/veneto-da-colorare.pdf">Il Veneto (PDF)</a>
-          <a class="button" href="./atlante-schede/venezia-da-colorare.pdf">La città di Venezia (PDF)</a>
+          <a class="button" href="/scarica-pdf/giochi/atlante-schede/veneto-da-colorare.pdf" download>Il Veneto (PDF)</a>
+          <a class="button" href="/scarica-pdf/giochi/atlante-schede/venezia-da-colorare.pdf" download>La città di Venezia (PDF)</a>
         </div>
       </section>
     </div>
@@ -1389,7 +1389,7 @@ function buildPrint(items) {
 
 function pdfUrl(name) {
   const suffix = easy ? "-facilitata" : "";
-  return `./atlante-schede/${name}${suffix}.pdf`;
+  return `/scarica-pdf/giochi/atlante-schede/${name}${suffix}.pdf`;
 }
 
 function regionPdf(region) {
