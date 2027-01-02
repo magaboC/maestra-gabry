@@ -30,7 +30,7 @@
     <span class="school-arrow" aria-hidden="true">→</span>
   </a>
 </div>
-      <div class="school-links"><a data-school="all" href="risorse.html">Tutti gli ordini di scuola</a> <a href="#giochi">🎮 Area giochi</a></div>
+      <div class="school-links"><a data-school="all" href="risorse.html">Tutti gli ordini di scuola</a> <a href="#giochi">🎮 Area giochi</a> <a href="#verifiche">📝 Area verifiche</a></div>
       <section id="giochi" class="quick-games" aria-labelledby="games-title">
   <h2 id="games-title">🎮 Area giochi</h2>
   <details data-games="primaria">
@@ -98,7 +98,24 @@
     </div>
   </details>
 </section>
-      <div class="filters"><label>Classe <select id="classFilter"><option value="all">Tutte</option><option value="1">1ª</option><option value="2">2ª</option><option value="3">3ª</option><option value="4">4ª</option><option value="5">5ª</option><option value="m1">1ª secondaria I grado</option><option value="m2">2ª secondaria I grado</option><option value="m3">3ª secondaria I grado</option><option value="s1">1ª secondaria II grado (anche IV Ginnasio)</option></select></label><label>Materia <select id="subjectFilter"><option value="all">Tutte</option><option>Italiano</option><option>Matematica</option><option>Scienze</option><option>Storia</option><option>Geografia</option><option>Tecnologia</option><option>Educazione civica</option><option>Inglese</option><option>Latino</option><option>Greco</option></select></label><label>Formato <select id="typeFilter"><option value="all">Tutti</option><option>Scheda</option><option>Gioco</option><option>Tutorial</option><option>Piano di lezione</option><option>Video</option></select></label></div><div class="resource-grid" id="resourceGrid" aria-label="Risorse disponibili"></div><p id="noResults" class="hidden" role="status">Nessun materiale corrisponde ai filtri. Prova a modificarli.</p>
+      <section id="verifiche" class="quick-games" aria-labelledby="verifiche-title">
+  <h2 id="verifiche-title">📝 Area verifiche</h2>
+  <details data-verifiche="primaria">
+    <summary>Scuola primaria</summary>
+    <div class="game-links">
+      <a class="btn" href="giochi/verifica-storia-il-tempo-classe-seconda.html">⏰ Verifica di Storia: Il Tempo · 2ª primaria</a>
+    </div>
+  </details>
+  <details data-verifiche="secondaria-1">
+    <summary>Secondaria di I grado</summary>
+    <div class="game-links"><p>Nessuna verifica ancora in questa sezione.</p></div>
+  </details>
+  <details data-verifiche="secondaria-2">
+    <summary>Secondaria di II grado</summary>
+    <div class="game-links"><p>Nessuna verifica ancora in questa sezione.</p></div>
+  </details>
+</section>
+      <div class="filters"><label>Classe <select id="classFilter"><option value="all">Tutte</option><option value="1">1ª</option><option value="2">2ª</option><option value="3">3ª</option><option value="4">4ª</option><option value="5">5ª</option><option value="m1">1ª secondaria I grado</option><option value="m2">2ª secondaria I grado</option><option value="m3">3ª secondaria I grado</option><option value="s1">1ª secondaria II grado (anche IV Ginnasio)</option></select></label><label>Materia <select id="subjectFilter"><option value="all">Tutte</option><option>Italiano</option><option>Matematica</option><option>Scienze</option><option>Storia</option><option>Geografia</option><option>Tecnologia</option><option>Educazione civica</option><option>Inglese</option><option>Latino</option><option>Greco</option></select></label><label>Formato <select id="typeFilter"><option value="all">Tutti</option><option>Scheda</option><option>Gioco</option><option>Verifica</option><option>Tutorial</option><option>Piano di lezione</option><option>Video</option></select></label></div><div class="resource-grid" id="resourceGrid" aria-label="Risorse disponibili"></div><p id="noResults" class="hidden" role="status">Nessun materiale corrisponde ai filtri. Prova a modificarli.</p>
       <noscript><p>Attiva JavaScript per consultare l’intera biblioteca. Puoi aprire i giochi dall’area qui sopra.</p></noscript>
     </div>
   </section>
@@ -107,6 +124,7 @@
 <dialog id="detail" style="max-width:560px;width:calc(100% - 30px);border:1px solid #dfe9e7;border-radius:22px;padding:28px;box-shadow:0 25px 90px #173b4650"><form method="dialog" style="text-align:right"><button class="btn secondary" aria-label="Chiudi dettaglio">Chiudi ×</button></form><div id="detailBody"></div></dialog>
 <script>
 const resources=[
+{"title":"Verifica di Storia: Il Tempo","cls":"2","subject":"Storia","type":"Verifica","icon":"⏰","external":"giochi/verifica-storia-il-tempo-classe-seconda.html","description":"Verifica di storia per la classe seconda: vero o falso e risposta multipla su giorni, mesi, stagioni e parti della giornata. Punteggio totale: 15 punti.","details":"Verifica da stampare: 8 domande vero o falso e 7 a risposta multipla, con nome, data e punteggio su 15."},
 {"title":"Il mondo delle frazioni – Fascicolo premium","cls":"4","subject":"Matematica","type":"Scheda","icon":"🍕","description":"8 pagine A4: quattro schede illustrate già pubblicate, due nuove schede operative con esercizi e problemi, e relative soluzioni. Materiale a pagamento: 2,99 € su Payhip.","purchase":"https://payhip.com/b/48SZM"},
 {"title":"Viaggio in Mesopotamia – Fascicolo premium","cls":"4","subject":"Storia","type":"Scheda","icon":"🏺","description":"13 pagine A4 con schede illustrate, attività e quiz sulle civiltà del Vicino Oriente antico. Materiale a pagamento: 2,99 € su Payhip.","purchase":"https://payhip.com/b/ksQhO"},
 {"title":"Impariamo a scrivere la data in inglese!","cls":"4","subject":"Inglese","type":"Scheda","icon":"📅","external":"giochi/la-data-in-inglese.html","file":"schede/la-data-in-inglese.pdf","description":"Scheda da colorare e stampare su giorni, mesi, numeri ordinali e formati britannico e americano. Con due esercizi da completare."},
@@ -199,6 +217,10 @@ if (selectedSchool) {
     panel.hidden = panel.dataset.games !== currentOrder;
     if (!panel.hidden && location.hash === '#giochi') panel.open = true;
   }
+  for (const panel of document.querySelectorAll('[data-verifiche]')) {
+    panel.hidden = panel.dataset.verifiche !== currentOrder;
+    if (!panel.hidden && location.hash === '#verifiche') panel.open = true;
+  }
 }
 
 const grid=document.querySelector('#resourceGrid');
@@ -244,7 +266,7 @@ function render() {
       const link = document.createElement('a');
       link.className = 'btn secondary';
       link.href = page;
-      link.textContent = r.type === 'Video' ? 'Guarda il video' : r.type === 'Scheda' ? 'Apri la scheda' : 'Gioca ora';
+      link.textContent = r.type === 'Video' ? 'Guarda il video' : r.type === 'Scheda' ? 'Apri la scheda' : r.type === 'Verifica' ? 'Apri la verifica' : 'Gioca ora';
       body.append(link);
     } else if (!r.file) {
       const button = document.createElement('button');
