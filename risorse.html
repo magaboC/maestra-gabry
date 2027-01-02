@@ -107,6 +107,7 @@
 <dialog id="detail" style="max-width:560px;width:calc(100% - 30px);border:1px solid #dfe9e7;border-radius:22px;padding:28px;box-shadow:0 25px 90px #173b4650"><form method="dialog" style="text-align:right"><button class="btn secondary" aria-label="Chiudi dettaglio">Chiudi ×</button></form><div id="detailBody"></div></dialog>
 <script>
 const resources=[
+{"title":"Viaggio in Mesopotamia – Fascicolo premium","cls":"4","subject":"Storia","type":"Scheda","icon":"🏺","description":"13 pagine A4 con schede illustrate, attività e quiz sulle civiltà del Vicino Oriente antico. Materiale a pagamento: 2,99 € su Payhip.","purchase":"https://payhip.com/b/ksQhO"},
 {"title":"Impariamo a scrivere la data in inglese!","cls":"4","subject":"Inglese","type":"Scheda","icon":"📅","external":"giochi/la-data-in-inglese.html","file":"schede/la-data-in-inglese.pdf","description":"Scheda da colorare e stampare su giorni, mesi, numeri ordinali e formati britannico e americano. Con due esercizi da completare."},
 {"title":"Atlante d’Italia","cls":"5","subject":"Geografia","type":"Gioco","icon":"🗺️","description":"Esplora le 20 regioni sulla cartina interattiva. Ripassa con i quiz, attiva la lettura facile e stampa le schede A4.","game":"giochi/atlante-italia.html"},
 {"title":"I pronomi personali – Schede di ripasso","cls":"4","subject":"Italiano","type":"Scheda","icon":"💬","description":"Tre schede a fumetti da completare con io, tu, lui/lei, noi, voi, loro: esercizi di ripasso e collegamento nome-pronome. PDF A4 da stampare.","file":"Schede_Pronomi_personali_classi_quarta_quinta.pdf"},
@@ -230,7 +231,15 @@ function render() {
     }
 
     const page = r.game || r.external;
-    if (page) {
+    if (r.purchase) {
+      const link = document.createElement('a');
+      link.className = 'btn';
+      link.href = r.purchase;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Vedi e acquista su Payhip';
+      body.append(link);
+    } else if (page) {
       const link = document.createElement('a');
       link.className = 'btn secondary';
       link.href = page;
